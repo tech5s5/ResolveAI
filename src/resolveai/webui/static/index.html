@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResolveAI — Enterprise Agent Platform</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 17l4.5 4.5L23 11' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#ra-g)"/><path d="M9 17l4.5 4.5L23 11" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ra-g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+        </div>
+        <div>
+          <h1>ResolveAI</h1>
+          <p class="tagline">Don't just answer. Resolve.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab is-active" data-auth-mode="login">Sign In</button>
+        <button class="auth-tab" data-auth-mode="register">Create Organization</button>
+        <button class="auth-tab" data-auth-mode="invite">Accept Invite</button>
+        <button class="auth-tab" data-auth-mode="reset">Reset Password</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>Work Email <input type="email" id="loginEmail" required placeholder="admin@acme.com" /></label>
+        <label>Password <input type="password" id="loginPassword" required placeholder="••••••••" /></label>
+        <button type="submit" class="btn btn-primary">Sign In to ResolveAI</button>
+      </form>
+
+      <form id="registerForm" class="auth-form" hidden>
+        <label>Organization Name <input type="text" id="regOrgName" required placeholder="Acme Corporation" /></label>
+        <label>Full Name <input type="text" id="regFullName" required placeholder="Jordan Taylor" /></label>
+        <label>Work Email <input type="email" id="regEmail" required placeholder="jordan@acme.com" /></label>
+        <label>Password (min 8 chars) <input type="password" id="regPassword" required minlength="8" placeholder="••••••••" /></label>
+        <button type="submit" class="btn btn-primary">Create Organization &amp; Workspace</button>
+      </form>
+
+      <form id="inviteForm" class="auth-form" hidden>
+        <label>Invitation Token <input type="text" id="invToken" required placeholder="Paste invite token" /></label>
+        <label>Full Name <input type="text" id="invName" required placeholder="Alex Rivera" /></label>
+        <label>Password <input type="password" id="invPassword" required minlength="8" placeholder="••••••••" /></label>
+        <button type="submit" class="btn btn-primary">Join Organization</button>
+      </form>
+
+      <form id="resetForm" class="auth-form" hidden>
+        <label>Account Email <input type="email" id="resetEmail" required placeholder="you@company.com" /></label>
+        <button type="submit" class="btn btn-secondary">Request Reset Token</button>
+        <div id="resetConfirmBox" hidden style="margin-top:12px;">
+          <label>Reset Token <input type="text" id="resetTokenInput" placeholder="Reset token" /></label>
+          <label>New Password <input type="password" id="resetNewPassword" minlength="8" placeholder="New password" /></label>
+          <button type="button" id="confirmResetBtn" class="btn btn-primary">Confirm Password Reset</button>
+        </div>
+      </form>
+
+      <div id="authNotice" class="auth-notice" hidden></div>
+    </div>
+  </div>
+
+  <!-- ENTERPRISE SAAS APP SHELL -->
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#ra-g2)"/><path d="M9 17l4.5 4.5L23 11" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ra-g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+          <div>
+            <div class="brand-title">ResolveAI</div>
+            <div class="brand-sub">Don't just answer. Resolve.</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item is-active" data-page="overview">Overview</button>
+        <button class="nav-item" data-page="inbox">Inbox</button>
+        <button class="nav-item" data-page="customers">Customers</button>
+        <button class="nav-item" data-page="agents">AI Agents</button>
+        <button class="nav-item" data-page="knowledge">Knowledge Base</button>
+        <button class="nav-item" data-page="approvals">Approvals <span class="badge" id="navApprovalBadge">0</span></button>
+        <button class="nav-item" data-page="integrations">Integrations</button>
+        <button class="nav-item" data-page="evaluations">Evaluations</button>
+        <button class="nav-item" data-page="observability">Observability</button>
+        <button class="nav-item" data-page="analytics">Analytics &amp; Voice</button>
+        <button class="nav-item" data-page="team">Team Management</button>
+        <button class="nav-item" data-page="settings">Organization Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-name" id="sidebarUserName">—</div>
+          <div class="user-role" id="sidebarUserRole">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-ghost btn-sm mobile-menu-btn" id="mobileMenuBtn">Menu</button>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+        <div class="topbar-right">
+          <select id="orgSwitcher" class="select-input" aria-label="Switch organization"></select>
+          <span class="live-pill" id="livePulse"><span class="dot"></span> Live SSE</span>
+          <button class="btn btn-ghost btn-sm" id="themeToggle" title="Toggle light/dark theme">Theme</button>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- 1. OVERVIEW -->
+        <section class="page is-active" id="page-overview">
+          <div class="kpi-grid" id="overviewKpis"></div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Resolution Trends</h3>
+                <button class="btn btn-ghost btn-sm" id="refreshOverviewBtn">Refresh</button>
+              </div>
+              <div id="trendChartWrap" class="chart-wrap"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Channel Distribution</h3></div>
+              <div id="channelChartWrap" class="chart-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INBOX -->
+        <section class="page" id="page-inbox">
+          <div class="toolbar">
+            <input type="text" id="inboxSearch" placeholder="Search thread or subject..." />
+            <select id="inboxStatusFilter">
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="waiting_approval">Waiting Approval</option>
+              <option value="escalated">Escalated</option>
+              <option value="resolved">Resolved</option>
+            </select>
+            <select id="inboxChannelFilter">
+              <option value="">All Channels</option>
+              <option value="web">Web</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="voice">Voice</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="newConvBtn">+ New Conversation</button>
+          </div>
+          <div class="inbox-grid">
+            <div class="card conv-list-card">
+              <div id="conversationList" class="conv-list"></div>
+            </div>
+            <div class="card chat-detail-card">
+              <div class="card-head">
+                <div>
+                  <h3 id="convDetailTitle">Select or start a conversation</h3>
+                  <p class="muted" id="convDetailMeta">AI multi-agent resolution &amp; human takeover</p>
+                </div>
+                <div class="row-actions" id="convActions" hidden>
+                  <button class="btn btn-ghost btn-sm" id="toggleTakeoverBtn">Human Takeover</button>
+                  <button class="btn btn-ghost btn-sm" id="resolveConvBtn">Mark Resolved</button>
+                </div>
+              </div>
+              <div id="convMessages" class="chat-messages"></div>
+              <form id="convReplyForm" class="chat-composer">
+                <select id="replySenderMode" class="select-input" style="max-width:150px;">
+                  <option value="customer">Customer -> AI</option>
+                  <option value="human_agent">Human Reply</option>
+                </select>
+                <input type="text" id="convReplyInput" placeholder="Send message..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Send</button>
+              </form>
+            </div>
+            <div class="card customer-side-card">
+              <h3>Customer Context</h3>
+              <div id="convCustomerContext" class="muted">Select a conversation to view customer history, orders, memories, and agent trace.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CUSTOMERS -->
+        <section class="page" id="page-customers">
+          <div class="toolbar">
+            <input type="text" id="customerSearch" placeholder="Search customers by name or email..." />
+            <button class="btn btn-primary btn-sm" id="addCustomerToggle">+ Add Customer</button>
+          </div>
+          <form id="addCustomerForm" class="card inline-form" hidden>
+            <input type="text" id="custName" placeholder="Full Name" required />
+            <input type="email" id="custEmail" placeholder="Email" required />
+            <input type="text" id="custPhone" placeholder="Phone (optional)" />
+            <button type="submit" class="btn btn-primary btn-sm">Create Customer</button>
+          </form>
+          <div class="two-col">
+            <div class="card">
+              <h3>Customers</h3>
+              <div class="table-wrap"><table id="customersTable"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="card" id="customerDetailCard">
+              <h3>Customer Profile &amp; Persistent Memory</h3>
+              <div id="customerDetailBody" class="muted">Select a customer to inspect orders and long-term memories.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. AI AGENTS -->
+        <section class="page" id="page-agents">
+          <div class="card">
+            <div class="card-head"><h3>Specialized Multi-Agent Fleet</h3><button class="btn btn-ghost btn-sm" id="refreshAgentsBtn">Refresh</button></div>
+            <div id="agentsGrid" class="agents-grid"></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <h3>Recent Agent Executions</h3>
+            <div class="table-wrap"><table id="executionsTable"><thead><tr><th>Time</th><th>Agents</th><th>Status</th><th>Latency</th><th>Tokens</th><th>Cost</th><th>Output Summary</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 5. KNOWLEDGE BASE -->
+        <section class="page" id="page-knowledge">
+          <div class="two-col">
+            <div class="card">
+              <h3>Ingest Tenant Knowledge Document</h3>
+              <form id="ingestDocForm" class="stack-form">
+                <label>Knowledge Base <select id="kbSelect"></select></label>
+                <label>Document Title <input type="text" id="docTitle" required placeholder="Refund & Return Policy 2026" /></label>
+                <div class="row-actions">
+                  <label style="flex:1;">Category <input type="text" id="docCategory" value="policy" /></label>
+                  <label style="flex:1;">Intent <input type="text" id="docIntent" value="refund_policy" /></label>
+                </div>
+                <label>Content <textarea id="docContent" rows="5" required placeholder="Customers can request full refunds within 30 days..."></textarea></label>
+                <button type="submit" class="btn btn-primary">Index Document (Chroma + BM25)</button>
+              </form>
+              <h4 style="margin-top:18px;">Indexed Documents</h4>
+              <div class="table-wrap"><table id="docsTable"><thead><tr><th>Title</th><th>Category</th><th>Chunks</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="card">
+              <h3>Hybrid RAG Copilot Test</h3>
+              <form id="ragTestForm" class="stack-form">
+                <label>Query <textarea id="ragQueryInput" rows="3" placeholder="Ask a question grounded in your organization's KB..."></textarea></label>
+                <div class="row-actions">
+                  <select id="ragMode"><option value="hybrid">Hybrid (Semantic + BM25 + RRF)</option><option value="semantic">Semantic Only</option></select>
+                  <label class="checkbox-inline"><input type="checkbox" id="ragReranker" checked /> Cross-Encoder Reranker</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Run Grounded Query</button>
+              </form>
+              <div id="ragResultBox" class="rag-result" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. APPROVALS -->
+        <section class="page" id="page-approvals">
+          <div class="toolbar">
+            <select id="approvalStatusFilter">
+              <option value="pending">Pending Approvals</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="expired">Expired</option>
+              <option value="">All</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="refreshApprovalsBtn">Refresh</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap"><table id="approvalsTable"><thead><tr><th>ID</th><th>Action</th><th>Order/Tool</th><th>Amount</th><th>Status</th><th>Reason &amp; Payload</th><th>Expires</th><th>Decision</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 7. INTEGRATIONS (MCP & WhatsApp) -->
+        <section class="page" id="page-integrations">
+          <div class="two-col">
+            <div class="card">
+              <h3>Register MCP Tool Connector</h3>
+              <form id="addIntegrationForm" class="stack-form">
+                <label>Connector Name <input type="text" id="intName" required placeholder="Shopify OMS / Zendesk MCP" /></label>
+                <label>Connector Type
+                  <select id="intType">
+                    <option value="mcp_http">MCP HTTP Server</option>
+                    <option value="crm">CRM Connector</option>
+                    <option value="oms">Order Management</option>
+                    <option value="ticketing">Ticketing System</option>
+                    <option value="whatsapp">WhatsApp Business Cloud</option>
+                  </select>
+                </label>
+                <label>Endpoint URL (leave blank for sandboxed local connector) <input type="url" id="intUrl" placeholder="https://mcp.internal/rpc" /></label>
+                <label>Tools Schema (JSON array) <textarea id="intSchema" rows="4">[{"name":"issue_store_credit","description":"Grant store credit","parameters":{"type":"object","properties":{"customer_email":{"type":"string"},"amount":{"type":"number"}},"required":["customer_email","amount"]},"requires_approval":true}]</textarea></label>
+                <label>Approval-Required Tool Names (comma separated) <input type="text" id="intApprovalTools" value="issue_store_credit" /></label>
+                <button type="submit" class="btn btn-primary">Register Integration</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Connected Integrations &amp; Tool Logs</h3>
+              <div id="integrationsList"></div>
+              <h4 style="margin-top:16px;">Recent Tool Execution Logs</h4>
+              <div class="table-wrap"><table id="toolLogsTable"><thead><tr><th>Tool</th><th>Status</th><th>Latency</th><th>Time</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. EVALUATIONS -->
+        <section class="page" id="page-evaluations">
+          <div class="two-col">
+            <div class="card">
+              <h3>Create Evaluation Dataset &amp; Trigger Run</h3>
+              <form id="createDatasetForm" class="stack-form">
+                <label>Dataset Name <input type="text" id="evalDsName" required placeholder="Q4 Regression Suite" /></label>
+                <label>Test Cases (JSON array) <textarea id="evalDsItems" rows="4">[{"scenario_name":"refund_policy","question":"What is the refund window?","expected_answer":"30 days full refund","expected_tool":"kb_search","expected_escalated":false}]</textarea></label>
+                <button type="submit" class="btn btn-secondary">Save Dataset</button>
+              </form>
+              <hr class="divider" />
+              <form id="runEvalForm" class="stack-form">
+                <label>Dataset <select id="evalDatasetSelect"></select></label>
+                <div class="row-actions">
+                  <label style="flex:1;">Run Name <input type="text" id="evalRunName" value="Prompt v1 Baseline" /></label>
+                  <label style="flex:1;">Prompt Version <input type="text" id="evalPromptVer" value="v1.0" /></label>
+                </div>
+                <button type="submit" class="btn btn-primary">Run Evaluation Suite</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>Evaluation Run History</h3>
+              <div class="table-wrap"><table id="evalRunsTable"><thead><tr><th>Run</th><th>Version</th><th>Model</th><th>Correctness</th><th>Groundedness</th><th>Hallucination Risk</th><th>Completion</th><th>Inspect</th></tr></thead><tbody></tbody></table></div>
+              <div id="evalResultsBox" style="margin-top:16px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. OBSERVABILITY -->
+        <section class="page" id="page-observability">
+          <div class="kpi-grid" id="obsKpis"></div>
+          <div class="two-col">
+            <div class="card">
+              <h3>Recent Scrubbed OpenTelemetry Spans</h3>
+              <div class="table-wrap"><table id="spansTable"><thead><tr><th>Span</th><th>Trace ID</th><th>Attributes</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="card">
+              <h3>Security Audit Trail</h3>
+              <div class="table-wrap"><table id="auditTable"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. ANALYTICS & VOICE -->
+        <section class="page" id="page-analytics">
+          <div class="toolbar">
+            <label>From <input type="date" id="analyticsFrom" /></label>
+            <label>To <input type="date" id="analyticsTo" /></label>
+            <button class="btn btn-primary btn-sm" id="applyAnalyticsBtn">Apply Filter</button>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <h3>Voice Support Simulator &amp; STT/TTS Pipeline</h3>
+              <form id="voiceTurnForm" class="stack-form">
+                <label>Spoken Customer Transcript (or simulated STT input) <textarea id="voiceTranscriptInput" rows="3" required placeholder="What is the status of order 1?"></textarea></label>
+                <div class="row-actions">
+                  <label class="checkbox-inline"><input type="checkbox" id="voiceEscalateCheck" /> Escalate to human</label>
+                  <button type="submit" class="btn btn-primary">Process Voice Turn</button>
+                </div>
+              </form>
+              <div id="voiceReplyBox" class="rag-result" hidden></div>
+            </div>
+            <div class="card">
+              <h3>Voice Session History</h3>
+              <div class="table-wrap"><table id="voiceSessionsTable"><thead><tr><th>Session</th><th>Provider</th><th>Duration</th><th>Status</th><th>Turns</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. TEAM MANAGEMENT -->
+        <section class="page" id="page-team">
+          <div class="two-col">
+            <div class="card">
+              <h3>Invite Team Member</h3>
+              <form id="inviteMemberForm" class="stack-form">
+                <label>Email Address <input type="email" id="inviteEmail" required placeholder="agent@company.com" /></label>
+                <label>Role
+                  <select id="inviteRole">
+                    <option value="support_agent">Support Agent</option>
+                    <option value="supervisor">Supervisor</option>
+                    <option value="org_admin">Organization Admin</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn btn-primary">Send Invitation</button>
+              </form>
+              <div id="inviteTokenOut" class="rag-result" hidden></div>
+            </div>
+            <div class="card">
+              <h3>Organization Members</h3>
+              <div class="table-wrap"><table id="membersTable"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. ORGANIZATION SETTINGS -->
+        <section class="page" id="page-settings">
+          <div class="card" style="max-width:680px;">
+            <h3>Organization Governance &amp; Usage Limits</h3>
+            <form id="orgSettingsForm" class="stack-form">
+              <label>Organization Name <input type="text" id="setOrgName" required /></label>
+              <div class="row-actions">
+                <label style="flex:1;">Refund Approval Cap ($) <input type="number" step="0.01" id="setRefundCap" required /></label>
+                <label style="flex:1;">Memory Retention (days) <input type="number" id="setRetentionDays" required /></label>
+              </div>
+              <div class="row-actions">
+                <label style="flex:1;">Monthly Token Limit <input type="number" id="setTokenLimit" required /></label>
+                <label style="flex:1;">Monthly Conversation Limit <input type="number" id="setConvLimit" required /></label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

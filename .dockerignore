@@ -1,0 +1,11 @@
+.venv
+.git
+.pytest_cache
+__pycache__
+*.pyc
+.env
+SupportMind-main.zip
+data/*.db
+data/*.json
+data/processed
+data/vectorstore

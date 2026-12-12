@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resolveai-enterprise-agent-platform"
+version = "1.0.0"
+description = "ResolveAI — Enterprise Agentic Customer Support Platform. Don't just answer. Resolve."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "ResolveAI Engineering" }
+]
+dependencies = [
+    "fastapi>=0.116.1",
+    "uvicorn[standard]>=0.35.0",
+    "sqlalchemy>=2.0.40",
+    "alembic>=1.14.0",
+    "psycopg[binary]>=3.2.0",
+    "redis>=5.2.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.8.0",
+    "pyyaml>=6.0.2",
+    "python-dotenv>=1.1.0",
+    "python-multipart>=0.0.20",
+    "argon2-cffi>=23.1.0",
+    "PyJWT>=2.10.0",
+    "cryptography>=44.0.0",
+    "httpx>=0.28.1",
+    "tenacity>=9.0.0",
+    "orjson>=3.10.0",
+    "groq>=0.31.0",
+    "google-genai>=1.0.0",
+    "langgraph>=0.4.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "chromadb>=1.0.0",
+    "sentence-transformers>=4.0.0",
+    "rank-bm25>=0.2.2",
+    "langchain-text-splitters>=0.3.0",
+    "mcp>=1.10.0",
+    "opentelemetry-api>=1.30.0",
+    "opentelemetry-sdk>=1.30.0",
+    "opentelemetry-exporter-otlp>=1.30.0",
+    "opentelemetry-instrumentation-fastapi>=0.51b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.51b0",
+    "pandas>=2.2.0",
+    "numpy>=2.0.0",
+    "scikit-learn>=1.6.0",
+    "tabulate>=0.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.11.0",
+    "fakeredis>=2.26.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
