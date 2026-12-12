@@ -43,8 +43,6 @@ _MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "openai/gpt-oss-120b": (0.15, 0.75),
     "openai/gpt-oss-20b": (0.075, 0.30),
     "qwen/qwen3.8-27b": (0.10, 0.30),
-    "openai/gpt-oss-120b": (0.59, 0.79),
-    "openai/gpt-oss-20b": (0.05, 0.08),
     "gemini-3.5-flash-lite": (0.075, 0.30),
 }
 
